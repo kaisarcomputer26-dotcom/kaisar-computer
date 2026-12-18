@@ -1,0 +1,654 @@
+
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102f35">
+<title>দোকান খাতা by কায়সার</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg:#f2f7f5;--surface:#fff;--surface2:#f7faf9;
+--text:#173033;--muted:#718486;--primary:#087f70;
+--border:#e1ebe7;--danger:#d94b55;--success:#16865f
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Hind Siliguri",sans-serif}
+body.dark{--bg:#101a1d;--surface:#192629;--surface2:#202f32;--text:#edf6f3;--muted:#a1b4b0;--primary:#35b49d;--border:#2a3b3e}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.topbar{background:var(--surface);padding:13px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+.brand{font-size:21px;font-weight:700}
+.brand small{display:block;font-size:12px;color:var(--muted);font-weight:400}
+.layout{max-width:1500px;margin:auto;display:grid;grid-template-columns:220px 1fr}
+.sidebar{padding:18px 12px;border-right:1px solid var(--border);min-height:90vh}
+.main{padding:22px;min-width:0}
+.navbtn{width:100%;padding:11px;text-align:left;border:0;background:transparent;color:var(--muted);border-radius:10px;margin:3px 0}
+.navbtn.active,.navbtn:hover{background:#087f7018;color:var(--primary);font-weight:700}
+.pagehead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+h1{font-size:25px;margin:0}
+.sub{color:var(--muted);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.card,.panel{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:15px;margin-bottom:15px}
+.card small{color:var(--muted)}
+.value{font-size:22px;font-weight:700;margin-top:5px;overflow-wrap:anywhere}
+.btn{background:var(--primary);color:white;border:0;border-radius:10px;padding:9px 14px;font-weight:600}
+.btn.secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.btn.danger{background:var(--danger)}
+.btn.small{padding:5px 9px;font-size:12px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.toolbar>*{flex:1;min-width:130px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--border);border-radius:9px;background:var(--surface2);color:var(--text)}
+.field{margin-bottom:11px}
+.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.full{grid-column:1/-1}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{padding:9px;border-bottom:1px solid var(--border);text-align:left;font-size:13px;white-space:nowrap}
+th{background:var(--surface2);color:var(--muted)}
+.amount{font-weight:700}
+.modalbg{position:fixed;inset:0;background:#0009;z-index:20;display:grid;place-items:center;padding:12px}
+.modal{background:var(--surface);width:min(650px,100%);max-height:92vh;overflow:auto;padding:20px;border-radius:18px}
+.modal h2{margin-top:0}
+.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#173033;color:white;padding:11px 18px;border-radius:10px;z-index:50;max-width:90%;text-align:center}
+.login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.loginbox{background:var(--surface);padding:25px;border-radius:18px;width:min(420px,100%);border:1px solid var(--border)}
+.notice{padding:10px;background:#d18a2818;border-radius:10px;font-size:13px;margin-top:10px}
+.bottom{display:none}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){
+.layout{display:block}.sidebar{display:none}.main{padding:13px 11px 85px}
+.cards{gap:8px}.card{padding:11px}.value{font-size:19px}
+.formgrid{grid-template-columns:1fr}.full{grid-column:auto}
+.bottom{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);z-index:10;justify-content:space-around;padding:7px 0}
+.bottom button{border:0;background:none;color:var(--muted);font-size:11px}
+}
+</style>
+</head>
+<body>
+
+<div id="login" class="login">
+<div class="loginbox">
+<div class="brand">দোকান খাতা <small>by কায়সার</small></div>
+<h2>Google দিয়ে লগইন করুন</h2>
+<p class="sub">আপনার দোকানের হিসাব Firebase Cloud Firestore-এ সংরক্ষিত হবে।</p>
+<button class="btn" style="width:100%" onclick="loginGoogle()">Google Login</button>
+<p id="loginError" class="sub"></p>
+</div>
+</div>
+
+<div id="app" class="hidden">
+<header class="topbar">
+<div class="brand">দোকান খাতা <small>by কায়সার</small></div>
+<div>
+<button class="btn secondary small" onclick="toggleTheme()">◐</button>
+<button class="btn secondary small" onclick="logout()">লগআউট</button>
+</div>
+</header>
+
+<div class="layout">
+<aside class="sidebar">
+<button class="navbtn active" data-page="dashboard" onclick="page('dashboard')">▦ ড্যাশবোর্ড</button>
+<button class="navbtn" data-page="b2b" onclick="page('b2b')">▣ B2B হিসাব</button>
+<button class="navbtn" data-page="transactions" onclick="page('transactions')">⇄ আয় ও খরচ</button>
+<button class="navbtn" data-page="customers" onclick="page('customers')">♙ গ্রাহক ও বাকি</button>
+<button class="navbtn" data-page="settings" onclick="page('settings')">⚙ সেটিংস</button>
+</aside>
+
+<main class="main">
+
+<section id="dashboard" class="screen">
+<div class="pagehead">
+<div><h1>ড্যাশবোর্ড</h1><div class="sub" id="welcome"></div></div>
+<button class="btn" onclick="openB2B()">＋ B2B লেনদেন</button>
+</div>
+<div class="cards">
+<div class="card"><small>নগদ ব্যালান্স</small><div class="value" id="cashTotal">৳ ০</div></div>
+<div class="card"><small>ব্যাংক ব্যালান্স</small><div class="value" id="bankTotal">৳ ০</div></div>
+<div class="card"><small>bKash ব্যালান্স</small><div class="value" id="bkashTotal">৳ ০</div></div>
+<div class="card"><small>Nagad ব্যালান্স</small><div class="value" id="nagadTotal">৳ ০</div></div>
+<div class="card"><small>Rocket ব্যালান্স</small><div class="value" id="rocketTotal">৳ ০</div></div>
+<div class="card"><small>Upay ব্যালান্স</small><div class="value" id="upayTotal">৳ ০</div></div>
+<div class="card"><small>গ্রাহকের কাছে বাকি</small><div class="value" id="dueTotal">৳ ০</div></div>
+<div class="card"><small>মোট B2B ব্যালান্স</small><div class="value" id="b2bTotal">৳ ০</div></div>
+<div class="card"><small>আজকের আয়</small><div class="value" id="todayIncome">৳ ০</div></div>
+<div class="card"><small>আজকের খরচ</small><div class="value" id="todayExpense">৳ ০</div></div>
+<div class="card"><small>মোট আয়</small><div class="value" id="allIncome">৳ ০</div></div>
+<div class="card"><small>মোট খরচ</small><div class="value" id="allExpense">৳ ০</div></div>
+<div class="card"><small>আজকের B2B যোগ</small><div class="value" id="todayAdd">৳ ০</div></div>
+<div class="card"><small>আজকের B2B ব্যবহার</small><div class="value" id="todayUse">৳ ০</div></div>
+<div class="card"><small>আজকের কমিশন</small><div class="value" id="todayCommission">৳ ০</div></div>
+<div class="card"><small>আজকের গ্রাহক চার্জ</small><div class="value" id="todayCharge">৳ ০</div></div>
+</div>
+<div class="panel"><h3>প্রতিষ্ঠানভিত্তিক B2B ব্যালান্স</h3><div id="dashboardB2B"></div></div>
+<div class="panel"><h3>সাম্প্রতিক B2B লেনদেন</h3><div id="recentB2B"></div></div>
+</section>
+
+<section id="b2b" class="screen hidden">
+<div class="pagehead">
+<div><h1>B2B হিসাব</h1><div class="sub">প্রতিষ্ঠানভিত্তিক ব্যালান্স ও লেনদেন</div></div>
+<button class="btn" onclick="openB2B()">＋ নতুন লেনদেন</button>
+</div>
+<div class="cards">
+<div class="card"><small>মোট B2B ব্যালান্স</small><div class="value" id="bTotal">৳ ০</div></div>
+<div class="card"><small>মোট কমিশন</small><div class="value" id="bCommission">৳ ০</div></div>
+<div class="card"><small>মোট গ্রাহক চার্জ</small><div class="value" id="bCharge">৳ ০</div></div>
+<div class="card"><small>মোট B2B চার্জ খরচ</small><div class="value" id="bProviderCharge">৳ ০</div></div>
+</div>
+<div class="panel"><h3>প্রতিষ্ঠানভিত্তিক ব্যালান্স</h3><div id="providerTable"></div></div>
+<div class="panel">
+<h3>লেনদেনের খাতা</h3>
+<div class="toolbar">
+<input id="bSearch" placeholder="নাম / নম্বর খুঁজুন" oninput="renderB2B()">
+<select id="bFilter" onchange="renderB2B()"><option value="all">সব প্রতিষ্ঠান</option></select>
+</div>
+<div id="bTable"></div>
+</div>
+</section>
+
+<section id="transactions" class="screen hidden">
+<div class="pagehead">
+<div><h1>আয় ও খরচ</h1><div class="sub">দোকানের সাধারণ আয়-খরচ</div></div>
+<button class="btn" onclick="openTransaction()">＋ যোগ করুন</button>
+</div>
+<div class="panel">
+<div class="toolbar">
+<input id="txSearch" placeholder="বিবরণ খুঁজুন" oninput="renderTransactions()">
+<select id="txFilter" onchange="renderTransactions()"><option value="all">সব</option><option value="income">আয়</option><option value="expense">খরচ</option></select>
+</div>
+<div id="txTable"></div>
+</div>
+</section>
+
+<section id="customers" class="screen hidden">
+<div class="pagehead"><h1>গ্রাহক ও বাকির খাতা</h1><button class="btn" onclick="openCustomer()">＋ গ্রাহক যোগ</button></div>
+<div class="panel">
+<input id="cSearch" placeholder="নাম বা নম্বর খুঁজুন" oninput="renderCustomers()">
+<div id="cTable" style="margin-top:12px"></div>
+</div>
+</section>
+
+<section id="settings" class="screen hidden">
+<div class="pagehead"><h1>সেটিংস</h1></div>
+<div class="panel">
+<div class="field"><label>দোকানের নাম</label><input id="shopName"></div>
+<div class="field"><label>মালিকের নাম</label><input id="ownerName"></div>
+<div class="field"><label>ফোন নম্বর</label><input id="shopPhone"></div>
+<div class="field"><label>ঠিকানা</label><input id="shopAddress"></div>
+<button class="btn" onclick="saveSettings()">সংরক্ষণ</button>
+</div>
+<div class="panel">
+<h3>ডেটা ব্যবস্থাপনা</h3>
+<button class="btn secondary" onclick="exportData()">ডেটা Export</button>
+<label class="btn secondary">Backup Import <input type="file" accept="application/json" onchange="importData(event)" hidden></label>
+<button class="btn danger" onclick="resetData()">সব হিসাব মুছুন</button>
+</div>
+</section>
+</main>
+</div>
+
+<nav class="bottom">
+<button onclick="page('dashboard')">হোম</button>
+<button onclick="page('b2b')">B2B</button>
+<button onclick="page('transactions')">লেনদেন</button>
+<button onclick="page('customers')">গ্রাহক</button>
+<button onclick="page('settings')">সেটিংস</button>
+</nav>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toastRoot"></div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getFirestore,doc,getDoc,setDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig={
+apiKey:"AIzaSyDW-KObb8rLAaNbGNOWZr3YnYv1McKUl-c",
+authDomain:"kaisar-computer.firebaseapp.com",
+projectId:"kaisar-computer",
+storageBucket:"kaisar-computer.firebasestorage.app",
+messagingSenderId:"73781715675",
+appId:"1:73781715675:web:bec88acf877626c7de62fe"
+};
+
+const fb=initializeApp(firebaseConfig);
+const auth=getAuth(fb);
+const db=getFirestore(fb);
+const provider=new GoogleAuthProvider();
+const $=id=>document.getElementById(id);
+const money=n=>"৳ "+(Number(n)||0).toLocaleString("en-BD",{maximumFractionDigits:2});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
+
+const DEFAULT_PROVIDERS=["bKash","Nagad","Rocket","Upay","GP","Robi","Banglalink","Airtel","Teletalk"];
+const METHODS=[
+{value:"cash",label:"নগদ"},
+{value:"bank",label:"ব্যাংক"},
+{value:"bKash",label:"bKash"},
+{value:"Nagad",label:"Nagad"},
+{value:"Rocket",label:"Rocket"},
+{value:"Upay",label:"Upay"},
+{value:"GP",label:"GP"},
+{value:"Robi",label:"Robi"},
+{value:"Banglalink",label:"Banglalink"},
+{value:"Airtel",label:"Airtel"},
+{value:"Teletalk",label:"Teletalk"}
+];
+const methodLabel=v=>METHODS.find(x=>x.value===v)?.label||v;
+const defaultData=()=>({
+transactions:[],customers:[],b2bTransactions:[],
+providers:[...DEFAULT_PROVIDERS],
+settings:{shopName:"দোকান খাতা",owner:"",phone:"",address:"",theme:"light"}
+});
+
+let data=defaultData(),currentUser=null,cloudRef=null,cloudReady=false;
+let unsubscribe=null,saveQueue=Promise.resolve(),savingCount=0;
+let lastLocalWrite=0;
+
+function toast(m){
+$("toastRoot").innerHTML=`<div class="toast">${escapeHtml(m)}</div>`;
+setTimeout(()=>{$("toastRoot").innerHTML=""},3000);
+}
+function escapeHtml(v){
+return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function clone(v){return JSON.parse(JSON.stringify(v))}
+function number(v){const n=Number(v);return Number.isFinite(n)?n:0}
+function normalizeData(p){
+const d=defaultData();p=p||{};
+return {
+...d,...p,
+transactions:Array.isArray(p.transactions)?p.transactions:[],
+customers:Array.isArray(p.customers)?p.customers:[],
+b2bTransactions:Array.isArray(p.b2bTransactions)?p.b2bTransactions:[],
+providers:Array.isArray(p.providers)&&p.providers.length?p.providers:d.providers,
+settings:{...d.settings,...(p.settings||{})}
+};
+}
+function page(name){
+document.querySelectorAll(".screen").forEach(x=>x.classList.add("hidden"));
+$(name).classList.remove("hidden");
+document.querySelectorAll(".navbtn").forEach(x=>x.classList.toggle("active",x.dataset.page===name));
+if(name==="dashboard")updateDashboard();
+if(name==="b2b")renderB2B();
+if(name==="transactions")renderTransactions();
+if(name==="customers")renderCustomers();
+}
+function closeModal(){$("modalRoot").innerHTML=""}
+
+async function loginGoogle(){
+try{$("loginError").textContent="";await signInWithPopup(auth,provider)}
+catch(e){$("loginError").textContent="লগইন হয়নি: "+e.message}
+}
+async function logout(){
+if(unsubscribe){unsubscribe();unsubscribe=null}
+cloudReady=false;
+await signOut(auth);
+}
+onAuthStateChanged(auth,async user=>{
+if(user){
+currentUser=user;
+cloudRef=doc(db,"users",user.uid,"appData","main");
+$("login").classList.add("hidden");
+$("app").classList.remove("hidden");
+$("welcome").textContent="স্বাগতম, "+(user.displayName||user.email);
+await startCloud();
+}else{
+currentUser=null;cloudReady=false;
+$("app").classList.add("hidden");
+$("login").classList.remove("hidden");
+}
+});
+
+async function startCloud(){
+cloudReady=false;
+try{
+const snap=await getDoc(cloudRef);
+if(snap.exists()){
+data=normalizeData(snap.data().data);
+}else{
+data=defaultData();
+await setDoc(cloudRef,{data,updatedAt:new Date().toISOString()});
+}
+cloudReady=true;
+initializeUI();
+if(unsubscribe)unsubscribe();
+unsubscribe=onSnapshot(cloudRef,snap=>{
+if(!snap.exists()||savingCount>0)return;
+const remote=snap.data().data;
+if(remote&&Date.now()-lastLocalWrite>1800){
+data=normalizeData(remote);
+initializeUI();
+}
+},e=>toast("Cloud Sync সমস্যা: "+e.message));
+}catch(e){
+toast("Firebase সংযোগ হয়নি: "+e.message);
+}
+}
+function saveData(){
+if(!cloudReady||!cloudRef){toast("Firebase এখনো প্রস্তুত নয়");return Promise.resolve(false)}
+const snapshot=clone(data);
+savingCount++;
+lastLocalWrite=Date.now();
+saveQueue=saveQueue.then(()=>setDoc(cloudRef,{
+data:snapshot,updatedAt:new Date().toISOString()
+})).then(()=>true).catch(e=>{
+toast("সংরক্ষণ হয়নি: "+e.message);return false;
+}).finally(()=>{savingCount=Math.max(0,savingCount-1)});
+return saveQueue;
+}
+function initializeUI(){
+document.body.classList.toggle("dark",data.settings.theme==="dark");
+$("shopName").value=data.settings.shopName||"";
+$("ownerName").value=data.settings.owner||"";
+$("shopPhone").value=data.settings.phone||"";
+$("shopAddress").value=data.settings.address||"";
+updateDashboard();renderB2B();renderTransactions();renderCustomers();
+}
+
+/* B2B ব্যালান্স = Add - Use + Commission */
+function b2bBalance(name){
+return data.b2bTransactions.filter(t=>t.provider===name).reduce((s,t)=>
+s+(t.type==="add"?number(t.amount):-number(t.amount))+number(t.commission),0);
+}
+function b2bTotals(){
+let add=0,use=0,commission=0,customerCharge=0,providerCharge=0;
+data.b2bTransactions.forEach(t=>{
+if(t.type==="add")add+=number(t.amount);else use+=number(t.amount);
+commission+=number(t.commission);
+customerCharge+=number(t.customerCharge);
+providerCharge+=number(t.providerCharge);
+});
+return {add,use,commission,customerCharge,providerCharge,balance:add-use+commission};
+}
+
+/* প্রতিটি পেমেন্ট মাধ্যমের ব্যালান্স আলাদা */
+function calculateBalances(){
+const balances={};
+METHODS.forEach(m=>balances[m.value]=0);
+
+data.transactions.forEach(t=>{
+if(Object.hasOwn(balances,t.method)){
+balances[t.method]+=(t.type==="income"?1:-1)*number(t.amount);
+}
+});
+
+data.b2bTransactions.forEach(t=>{
+const method=Object.hasOwn(balances,t.method)?t.method:"cash";
+const amount=number(t.amount);
+const customerCharge=number(t.customerCharge);
+const providerCharge=number(t.providerCharge);
+
+/* Add করলে টাকা বের হয়, Use করলে টাকা আসে */
+balances[method]+=(t.type==="add"?-amount:amount);
+
+/* গ্রাহকের চার্জ নির্বাচিত মাধ্যমে জমা */
+balances[method]+=customerCharge;
+
+/* B2B-কে দেওয়া চার্জ নির্বাচিত মাধ্যম থেকে খরচ */
+balances[method]-=providerCharge;
+});
+return balances;
+}
+
+function methodOptions(selected="cash"){
+return METHODS.map(m=>`<option value="${m.value}" ${m.value===selected?"selected":""}>${m.label}</option>`).join("");
+}
+
+function openB2B(){
+const providers=data.providers.map(p=>`<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("");
+$("modalRoot").innerHTML=`
+<div class="modalbg"><div class="modal">
+<h2>B2B লেনদেন যোগ</h2>
+<form id="bForm">
+<div class="formgrid">
+<div class="field"><label>B2B প্রতিষ্ঠান</label><select id="bProvider">${providers}</select></div>
+<div class="field"><label>লেনদেনের ধরন</label><select id="bType"><option value="add">ব্যালান্স যোগ</option><option value="use">ব্যালান্স ব্যবহার</option></select></div>
+<div class="field"><label>মূল টাকা</label><input id="bAmount" type="number" min=".01" step=".01" required></div>
+<div class="field"><label>পেমেন্ট / টাকা গ্রহণের মাধ্যম</label><select id="bMethod">${methodOptions()}</select></div>
+<div class="field"><label>গ্রাহকের কাছ থেকে নেওয়া চার্জ (আয়)</label><input id="bCustomerCharge" type="number" min="0" step=".01" value="0"></div>
+<div class="field"><label>B2B-কে দেওয়া চার্জ (খরচ)</label><input id="bProviderCharge" type="number" min="0" step=".01" value="0"></div>
+<div class="field"><label>কমিশন (B2B ব্যালান্সে জমা)</label><input id="bCommission" type="number" min="0" step=".01" value="0"></div>
+<div class="field"><label>তারিখ</label><input id="bDate" type="date" value="${today()}" required></div>
+<div class="field"><label>গ্রাহকের নাম</label><input id="bCustomer"></div>
+<div class="field"><label>গ্রাহকের মোবাইল নম্বর</label><input id="bPhone"></div>
+<div class="field"><label>সেবা</label><select id="bService">
+<option value="recharge">রিচার্জ</option><option value="cashin">ক্যাশ ইন</option><option value="cashout">ক্যাশ আউট</option><option value="send">সেন্ড মানি</option><option value="payment">পেমেন্ট</option><option value="other">অন্যান্য</option><option value="balance">শুধু ব্যালান্স যোগ</option>
+</select></div>
+<div class="field"><label>নোট</label><input id="bNote"></div>
+</div>
+<div class="notice">Add করলে নির্বাচিত মাধ্যম থেকে মূল টাকা কমবে। Use করলে নির্বাচিত মাধ্যমে মূল টাকা যোগ হবে। গ্রাহক চার্জ আয়, B2B চার্জ খরচ এবং কমিশন শুধু B2B ব্যালান্সে যোগ হবে।</div>
+<div class="actions"><button type="button" class="btn secondary" onclick="closeModal()">বাতিল</button><button class="btn">সংরক্ষণ</button></div>
+</form></div></div>`;
+
+$("bForm").addEventListener("submit",async e=>{
+e.preventDefault();
+const t={
+id:uid(),provider:$("bProvider").value,type:$("bType").value,
+amount:number($("bAmount").value),method:$("bMethod").value,
+customerCharge:number($("bCustomerCharge").value),
+providerCharge:number($("bProviderCharge").value),
+commission:number($("bCommission").value),
+date:$("bDate").value,customer:$("bCustomer").value.trim(),
+phone:$("bPhone").value.trim(),service:$("bService").value,
+note:$("bNote").value.trim(),createdAt:new Date().toISOString()
+};
+if(!t.amount||t.amount<0||t.customerCharge<0||t.providerCharge<0||t.commission<0){
+toast("সঠিক টাকার পরিমাণ দিন");return;
+}
+if(!t.date){toast("তারিখ নির্বাচন করুন");return}
+if(t.type==="use"&&t.amount>b2bBalance(t.provider)&&
+!confirm("B2B ব্যালান্সের চেয়ে বেশি ব্যবহার হচ্ছে। চালিয়ে যাবেন?"))return;
+data.b2bTransactions.unshift(t);
+if(await saveData()){closeModal();initializeUI();toast("B2B লেনদেন সংরক্ষণ হয়েছে")}
+});
+}
+function serviceLabel(s){
+return {recharge:"রিচার্জ",cashin:"ক্যাশ ইন",cashout:"ক্যাশ আউট",send:"সেন্ড মানি",payment:"পেমেন্ট",other:"অন্যান্য",balance:"ব্যালান্স"}[s]||s;
+}
+function renderB2B(){
+const totals=b2bTotals();
+$("bTotal").textContent=money(totals.balance);
+$("bCommission").textContent=money(totals.commission);
+$("bCharge").textContent=money(totals.customerCharge);
+$("bProviderCharge").textContent=money(totals.providerCharge);
+$("providerTable").innerHTML=`<div class="tablewrap"><table><thead><tr><th>প্রতিষ্ঠান</th><th>বর্তমান ব্যালান্স</th></tr></thead><tbody>${data.providers.map(p=>`<tr><td>${escapeHtml(p)}</td><td class="amount">${money(b2bBalance(p))}</td></tr>`).join("")}</tbody></table></div>`;
+const filter=$("bFilter"),old=filter.value;
+filter.innerHTML='<option value="all">সব প্রতিষ্ঠান</option>'+data.providers.map(p=>`<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("");
+if(data.providers.includes(old))filter.value=old;
+const q=($("bSearch").value||"").toLowerCase(),f=filter.value;
+const list=data.b2bTransactions.filter(t=>(f==="all"||t.provider===f)&&[t.provider,t.customer,t.phone,t.note].join(" ").toLowerCase().includes(q));
+$("bTable").innerHTML=list.length?`<div class="tablewrap"><table>
+<thead><tr><th>তারিখ</th><th>B2B</th><th>ধরন</th><th>গ্রাহক</th><th>নম্বর</th><th>টাকা</th><th>মাধ্যম</th><th>গ্রাহক চার্জ</th><th>B2B চার্জ</th><th>কমিশন</th><th>সেবা</th><th>কাজ</th></tr></thead>
+<tbody>${list.map(t=>`<tr>
+<td>${escapeHtml(t.date)}</td><td>${escapeHtml(t.provider)}</td><td>${t.type==="add"?"ব্যালান্স যোগ":"ব্যবহার"}</td>
+<td>${escapeHtml(t.customer)}</td><td>${escapeHtml(t.phone)}</td><td>${money(t.amount)}</td>
+<td>${escapeHtml(methodLabel(t.method||"cash"))}</td><td>${money(t.customerCharge)}</td><td>${money(t.providerCharge)}</td><td>${money(t.commission)}</td><td>${escapeHtml(serviceLabel(t.service))}</td>
+<td><button class="btn danger small" onclick="deleteB2B('${escapeHtml(t.id)}')">বাতিল</button></td>
+</tr>`).join("")}</tbody></table></div>`:'<p class="sub">কোনো লেনদেন নেই</p>';
+}
+async function deleteB2B(id){
+if(!confirm("এই B2B লেনদেন বাতিল করবেন?"))return;
+const old=data.b2bTransactions;
+data.b2bTransactions=old.filter(t=>t.id!==id);
+if(await saveData()){initializeUI();toast("লেনদেন বাতিল হয়েছে")}else data.b2bTransactions=old;
+}
+
+function updateDashboard(){
+const totals=b2bTotals(),tx=data.transactions;
+const balances=calculateBalances();
+const todayB=data.b2bTransactions.filter(t=>t.date===today());
+const todayTx=tx.filter(t=>t.date===today());
+const sum=(a,fn)=>a.reduce((s,x)=>s+number(fn(x)),0);
+const due=sum(data.customers,c=>Math.max(0,number(c.due)));
+
+$("cashTotal").textContent=money(balances.cash);
+$("bankTotal").textContent=money(balances.bank);
+$("bkashTotal").textContent=money(balances.bKash);
+$("nagadTotal").textContent=money(balances.Nagad);
+$("rocketTotal").textContent=money(balances.Rocket);
+$("upayTotal").textContent=money(balances.Upay);
+$("b2bTotal").textContent=money(totals.balance);
+$("dueTotal").textContent=money(due);
+$("todayAdd").textContent=money(sum(todayB.filter(t=>t.type==="add"),t=>t.amount));
+$("todayUse").textContent=money(sum(todayB.filter(t=>t.type==="use"),t=>t.amount));
+$("todayCommission").textContent=money(sum(todayB,t=>t.commission));
+$("todayCharge").textContent=money(sum(todayB,t=>t.customerCharge));
+
+const txIncome=sum(tx.filter(t=>t.type==="income"),t=>t.amount);
+const txExpense=sum(tx.filter(t=>t.type==="expense"),t=>t.amount);
+const bIncome=totals.customerCharge+totals.commission;
+const bExpense=totals.providerCharge;
+$("todayIncome").textContent=money(sum(todayTx.filter(t=>t.type==="income"),t=>t.amount)+sum(todayB,t=>t.customerCharge+t.commission));
+$("todayExpense").textContent=money(sum(todayTx.filter(t=>t.type==="expense"),t=>t.amount)+sum(todayB,t=>t.providerCharge));
+$("allIncome").textContent=money(txIncome+bIncome);
+$("allExpense").textContent=money(txExpense+bExpense);
+
+$("dashboardB2B").innerHTML=`<div class="tablewrap"><table><thead><tr><th>প্রতিষ্ঠান</th><th>ব্যালান্স</th></tr></thead><tbody>${data.providers.map(p=>`<tr><td>${escapeHtml(p)}</td><td>${money(b2bBalance(p))}</td></tr>`).join("")}</tbody></table></div>`;
+$("recentB2B").innerHTML=data.b2bTransactions.slice(0,6).map(t=>`<p>${escapeHtml(t.date)} · ${escapeHtml(t.provider)} · ${escapeHtml(t.customer)} · ${money(t.amount)} · ${t.type==="add"?"যোগ":"ব্যবহার"}</p>`).join("")||"এখনো কোনো B2B লেনদেন নেই";
+}
+
+function openTransaction(){
+$("modalRoot").innerHTML=`<div class="modalbg"><div class="modal"><h2>আয় / খরচ যোগ</h2>
+<form id="txForm"><div class="formgrid">
+<div class="field"><label>ধরন</label><select id="txType"><option value="income">আয়</option><option value="expense">খরচ</option></select></div>
+<div class="field"><label>টাকা</label><input id="txAmount" type="number" min=".01" step=".01" required></div>
+<div class="field"><label>ক্যাটাগরি</label><input id="txCategory" required></div>
+<div class="field"><label>মাধ্যম</label><select id="txMethod">${methodOptions()}</select></div>
+<div class="field"><label>তারিখ</label><input id="txDate" type="date" value="${today()}" required></div>
+<div class="field"><label>বিবরণ</label><input id="txDescription"></div>
+</div><div class="actions"><button type="button" class="btn secondary" onclick="closeModal()">বাতিল</button><button class="btn">সংরক্ষণ</button></div></form></div></div>`;
+$("txForm").addEventListener("submit",async e=>{
+e.preventDefault();
+const amount=number($("txAmount").value);
+if(amount<=0)return toast("সঠিক টাকা দিন");
+data.transactions.unshift({
+id:uid(),type:$("txType").value,amount,
+category:$("txCategory").value.trim(),method:$("txMethod").value,
+date:$("txDate").value,description:$("txDescription").value.trim()
+});
+if(await saveData()){closeModal();initializeUI();toast("সংরক্ষণ হয়েছে")}
+});
+}
+function renderTransactions(){
+const q=($("txSearch").value||"").toLowerCase(),f=$("txFilter").value;
+const list=data.transactions.filter(t=>(f==="all"||t.type===f)&&(t.category+" "+t.description).toLowerCase().includes(q));
+$("txTable").innerHTML=list.length?`<div class="tablewrap"><table><thead><tr><th>তারিখ</th><th>ধরন</th><th>বিবরণ</th><th>মাধ্যম</th><th>টাকা</th><th>কাজ</th></tr></thead><tbody>${list.map(t=>`<tr><td>${escapeHtml(t.date)}</td><td>${t.type==="income"?"আয়":"খরচ"}</td><td>${escapeHtml(t.category)} ${escapeHtml(t.description)}</td><td>${escapeHtml(methodLabel(t.method))}</td><td>${money(t.amount)}</td><td><button class="btn danger small" onclick="deleteTx('${escapeHtml(t.id)}')">বাতিল</button></td></tr>`).join("")}</tbody></table></div>`:"কোনো লেনদেন নেই";
+}
+async function deleteTx(id){
+if(!confirm("লেনদেন বাতিল করবেন?"))return;
+const old=data.transactions;
+data.transactions=old.filter(t=>t.id!==id);
+if(await saveData()){initializeUI();toast("বাতিল হয়েছে")}else data.transactions=old;
+}
+
+function openCustomer(){
+$("modalRoot").innerHTML=`<div class="modalbg"><div class="modal"><h2>গ্রাহক যোগ</h2>
+<form id="cForm"><div class="field"><label>নাম</label><input id="cName" required></div>
+<div class="field"><label>মোবাইল</label><input id="cPhone"></div>
+<div class="field"><label>ঠিকানা</label><input id="cAddress"></div>
+<div class="actions"><button type="button" class="btn secondary" onclick="closeModal()">বাতিল</button><button class="btn">সংরক্ষণ</button></div></form></div></div>`;
+$("cForm").addEventListener("submit",async e=>{
+e.preventDefault();
+data.customers.push({id:uid(),name:$("cName").value.trim(),phone:$("cPhone").value.trim(),address:$("cAddress").value.trim(),due:0,history:[]});
+if(await saveData()){closeModal();initializeUI();toast("গ্রাহক যোগ হয়েছে")}
+});
+}
+function openDue(id){
+const c=data.customers.find(x=>x.id===id);if(!c)return;
+$("modalRoot").innerHTML=`<div class="modalbg"><div class="modal"><h2>${escapeHtml(c.name)} — বাকি / আদায়</h2>
+<p>বর্তমান বাকি: <b>${money(c.due)}</b></p>
+<form id="dueForm"><div class="field"><label>ধরন</label><select id="dueType"><option value="add">নতুন বাকি</option><option value="pay">বাকি আদায়</option></select></div>
+<div class="field"><label>টাকা</label><input id="dueAmount" type="number" min=".01" step=".01" required></div>
+<div class="field"><label>আদায়ের মাধ্যম</label><select id="dueMethod">${methodOptions()}</select></div>
+<div class="field"><label>বিবরণ</label><input id="dueNote"></div>
+<div class="actions"><button type="button" class="btn secondary" onclick="closeModal()">বাতিল</button><button class="btn">সংরক্ষণ</button></div></form></div></div>`;
+$("dueForm").addEventListener("submit",async e=>{
+e.preventDefault();
+const amount=number($("dueAmount").value),type=$("dueType").value,method=$("dueMethod").value;
+if(amount<=0)return toast("সঠিক টাকা দিন");
+if(type==="pay"&&amount>number(c.due))return toast("বাকির চেয়ে বেশি আদায় করা যাবে না");
+const oldDue=c.due,oldTx=data.transactions.length;
+c.due=number(c.due)+(type==="add"?amount:-amount);
+c.history=c.history||[];
+c.history.push({type,amount,date:today(),note:$("dueNote").value,method});
+if(type==="pay")data.transactions.unshift({id:uid(),type:"income",amount,category:"বাকি আদায়",method,description:c.name,date:today()});
+if(await saveData()){closeModal();initializeUI();toast("বাকির হিসাব আপডেট হয়েছে")}
+else{c.due=oldDue;data.transactions.splice(0,data.transactions.length-oldTx)}
+});
+}
+function renderCustomers(){
+const q=($("cSearch").value||"").toLowerCase();
+const list=data.customers.filter(c=>(c.name+" "+c.phone).toLowerCase().includes(q));
+$("cTable").innerHTML=list.length?`<div class="tablewrap"><table><thead><tr><th>নাম</th><th>মোবাইল</th><th>বাকি</th><th>কাজ</th></tr></thead><tbody>${list.map(c=>`<tr><td>${escapeHtml(c.name)}</td><td>${escapeHtml(c.phone)}</td><td>${money(c.due)}</td><td><button class="btn small" onclick="openDue('${escapeHtml(c.id)}')">বাকি / আদায়</button></td></tr>`).join("")}</tbody></table></div>`:"কোনো গ্রাহক নেই";
+}
+
+async function saveSettings(){
+data.settings.shopName=$("shopName").value.trim();
+data.settings.owner=$("ownerName").value.trim();
+data.settings.phone=$("shopPhone").value.trim();
+data.settings.address=$("shopAddress").value.trim();
+if(await saveData())toast("সেটিংস সংরক্ষণ হয়েছে");
+}
+async function toggleTheme(){
+data.settings.theme=data.settings.theme==="dark"?"light":"dark";
+document.body.classList.toggle("dark",data.settings.theme==="dark");
+await saveData();
+}
+function exportData(){
+const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+const a=document.createElement("a");
+const url=URL.createObjectURL(blob);
+a.href=url;a.download="dokan-khata-backup.json";a.click();
+setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function importData(e){
+const file=e.target.files?.[0];if(!file)return;
+const reader=new FileReader();
+reader.onload=async()=>{
+try{
+const parsed=JSON.parse(reader.result);
+if(!parsed||!Array.isArray(parsed.transactions)||!Array.isArray(parsed.customers)||!Array.isArray(parsed.b2bTransactions))throw Error();
+if(!confirm("বর্তমান হিসাবের বদলে ব্যাকআপ বসাবেন?"))return;
+const old=data;
+data=normalizeData(parsed);
+if(await saveData()){initializeUI();toast("ব্যাকআপ Import হয়েছে")}else data=old;
+}catch(err){toast("ব্যাকআপ ফাইল সঠিক নয়")}
+finally{e.target.value=""}
+};
+reader.readAsText(file);
+}
+async function resetData(){
+if(!confirm("সব হিসাব মুছে ফেলবেন? এই কাজ ফিরিয়ে আনা যাবে না।"))return;
+const old=data;data=defaultData();
+if(await saveData()){initializeUI();toast("সব হিসাব মুছে ফেলা হয়েছে")}else data=old;
+}
+
+window.loginGoogle=loginGoogle;
+window.logout=logout;
+window.page=page;
+window.openB2B=openB2B;
+window.renderB2B=renderB2B;
+window.deleteB2B=deleteB2B;
+window.openTransaction=openTransaction;
+window.renderTransactions=renderTransactions;
+window.deleteTx=deleteTx;
+window.openCustomer=openCustomer;
+window.openDue=openDue;
+window.renderCustomers=renderCustomers;
+window.saveSettings=saveSettings;
+window.toggleTheme=toggleTheme;
+window.exportData=exportData;
+window.importData=importData;
+window.resetData=resetData;
+window.closeModal=closeModal;
+</script>
+</body>
+</html>
